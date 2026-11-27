@@ -1,0 +1,12 @@
+[project]
+name = "easy-live2d"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "pillow>=13.0.0",
+    "pytoshop>=1.2.1",
+    "scipy>=1.18.1",
+    "six>=1.17.0",
+]

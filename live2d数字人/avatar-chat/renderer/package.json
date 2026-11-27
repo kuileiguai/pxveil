@@ -1,0 +1,16 @@
+{
+  "name": "avatar-renderer",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@pixi/sound": "^6.0.2",
+    "@sherpaw/kws": "^0.3.0",
+    "esbuild": "^0.28.2",
+    "pixi.js": "^8.23.0",
+    "untitled-pixi-live2d-engine": "^1.4.0",
+    "vite": "^8.3.8"
+  },
+  "scripts": {
+    "build:wake": "node build-wake.mjs"
+  }
+}

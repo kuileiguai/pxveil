@@ -1,0 +1,1 @@
+import{c as a,w as p}from"./chunk-CanvasPool-HOrsAzrf.js";var s={};function f(t,o,n){let e=2166136261;for(let r=0;r<o;r++)e^=t[r].uid,e=Math.imul(e,16777619),e>>>=0;return s[e]||l(t,o,e,n)}function l(t,o,n,e){const r={};let c=0;for(let u=0;u<e;u++){const d=u<o?t[u]:p.EMPTY.source;r[c++]=d.source,r[c++]=d.style}const i=new a(r);return s[n]=i,i}export{f as t};

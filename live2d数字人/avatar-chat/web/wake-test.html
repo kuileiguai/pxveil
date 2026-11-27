@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>唤醒自检</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230a0b0d'/><circle cx='16' cy='16' r='6' fill='%23e8a33d'/></svg>">
+<link rel="stylesheet" href="/wake-test.css">
+</head>
+<body>
+<main class="wrap">
+  <header class="head">
+    <div>
+      <h1>唤醒自检</h1>
+      <p class="sub">唤醒只由 sherpa-onnx 的 KWS 完成，页面不经过 ASR。音量条跳动只说明麦克风有声音；第 2 段证明音频到了服务端；第 3 段是唤醒模型解出来的拼音，只在命中时出现。</p>
+    </div>
+    <a class="link" href="/">← 回舞台</a>
+  </header>
+
+  <section class="card" id="setup">
+    <div class="setup-row">
+      <label>舞台
+        <select id="stage"></select>
+      </label>
+      <button id="start" class="btn primary">开始测试</button>
+      <button id="stop" class="btn" disabled>停止</button>
+      <button id="reset" class="btn" disabled>清零</button>
+    </div>
+    <p class="hint" id="browser-hint"></p>
+  </section>
+
+  <section class="grid">
+    <div class="card stage-card">
+      <h2>1 · 浏览器音量<small>麦克风有没有声音（纯前端）</small></h2>
+      <div class="bar big"><i id="local-bar"></i></div>
+      <p class="stat" id="local-stat">未开始</p>
+    </div>
+
+    <div class="card stage-card">
+      <h2>2 · 服务端收到<small>音频有没有真的传过去</small></h2>
+      <div class="bar big"><i id="server-bar"></i></div>
+      <p class="stat" id="server-stat">未连接</p>
+    </div>
+
+    <div class="card stage-card">
+      <h2>3 · 唤醒模型听到的<small>命中时才有内容，空着不代表没听到</small></h2>
+      <p class="pinyin" id="pinyin">—</p>
+      <p class="stat" id="hit-stat">说话 0 次 · 命中 0 次</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>唤醒词<small id="kw-meta"></small></h2>
+    <ul class="kw" id="keywords"></ul>
+    <p class="hint" id="verdict">开始后对着麦克风正常喊一次唤醒词。</p>
+  </section>
+
+  <section class="card">
+    <h2>事件<small>最新在上</small></h2>
+    <ol class="log" id="log"></ol>
+  </section>
+</main>
+<script type="module" src="/wake-test.js"></script>
+</body>
+</html>

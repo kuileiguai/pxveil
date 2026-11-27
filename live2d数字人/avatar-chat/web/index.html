@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数字人舞台</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ef4a3c'/><circle cx='16' cy='16' r='6' fill='%23fff'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="app" data-tab="chat">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div class="brand-text">
+        <strong>数字人舞台</strong>
+        <small id="brand-sub">STAGE</small>
+      </div>
+    </div>
+
+    <nav class="tabs" aria-label="视图切换">
+      <button class="tab active" type="button" data-tab="chat">对话</button>
+      <button class="tab" type="button" data-tab="voice">语音</button>
+      <button class="tab" type="button" data-tab="motion">动作</button>
+    </nav>
+
+    <div class="top-actions">
+      <a class="icon-btn" href="/admin" title="打开管理台" aria-label="管理台">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+          <circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M18 6l-1.6 1.6M7.6 16.4 6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </a>
+      <button id="reset-btn" class="icon-btn" type="button" title="清空对话，重新开场" aria-label="新会话">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+          <path d="M4.5 10a7.5 7.5 0 1 1 1.4 6.2M4.5 5.5V10H9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <button id="stop-btn" class="icon-btn danger" type="button" title="打断她" aria-label="打断">
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+          <rect x="6.5" y="6.5" width="11" height="11" rx="2.4" fill="currentColor"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="stage-panel" aria-label="数字人">
+      <canvas id="stage-canvas"></canvas>
+      <img id="poster" alt="">
+
+      <div class="avatar-top">
+        <span class="badge" id="char-name">…</span>
+        <span class="onair" id="onair"><i></i>ON AIR</span>
+        <span class="badge ghost" id="voice-name"></span>
+      </div>
+
+      <!-- 对话以悬浮气泡的形式落在角色右侧，像参考图里的 callout。 -->
+      <div class="bubble-stream">
+        <div class="log" id="log" role="log" aria-live="polite"></div>
+        <div class="log-empty" id="log-empty">
+          <strong>舞台就绪</strong>
+          <span>在下面输入，或点一个快捷问题开始</span>
+        </div>
+      </div>
+
+      <div class="subtitle" id="subtitle" aria-live="polite"></div>
+
+      <div class="avatar-bottom">
+        <div class="meter" title="口型音量"><i id="mouth-meter"></i></div>
+        <div class="avatar-actions" id="quick-actions"></div>
+      </div>
+
+      <div class="toast" id="toast" aria-live="polite"></div>
+      <p class="hint" id="hint"></p>
+    </section>
+
+    <aside class="rail" aria-label="侧栏">
+      <section class="rail-card" data-panel="chat">
+        <div class="rail-head">
+          <div>
+            <h1 id="chat-title">数字人</h1>
+            <p class="conn" id="conn-state" data-state="warn">连接中</p>
+          </div>
+        </div>
+        <p class="rail-note">左侧是角色，右侧气泡是对话。底部的输入框、麦克风、语音唤醒三种问法走同一条链路。</p>
+      </section>
+
+      <details class="panel voice-panel" data-panel="voice" id="voice-panel">
+        <summary>语音状态</summary>
+        <div class="voice-debug">
+          <div class="voice-head">
+            <span class="voice-state" id="vd-state" data-state="off">off</span>
+            <span class="voice-meta" id="vd-meta">未连接</span>
+          </div>
+          <div class="voice-meter" title="麦克风音量"><i id="vd-level"></i></div>
+          <div class="voice-counts" id="vd-counts"></div>
+          <ol class="voice-log" id="vd-log"></ol>
+          <p class="panel-note">
+            <code>standby</code> 待机等唤醒词 · <code>listening</code> 已唤醒等说话 ·
+            <code>capturing</code> 正在录音 · <code>transcribing</code> 识别中。
+            音量条不动 = 麦克风没采到声音；动但不唤醒 = 唤醒词/灵敏度问题。
+            <a id="wake-test-link" href="/wake-test.html" target="_blank" rel="noopener">打开唤醒自检 →</a>
+          </p>
+        </div>
+      </details>
+
+      <details class="panel" data-panel="motion">
+        <summary>表情 / 动作</summary>
+        <div class="panel-row" id="expr-row"></div>
+        <div class="panel-row" id="act-row"></div>
+        <p class="panel-note">
+          也可以直接 POST <code>/api/control</code>：
+          <code>{"say":"[smile]你好呀。","action":"nod","expression":"smile"}</code>
+        </p>
+      </details>
+    </aside>
+  </main>
+
+  <footer class="dock">
+    <div class="suggestions" id="suggestions"></div>
+    <form class="composer" id="composer">
+      <textarea id="input" rows="1" placeholder="问她点什么…" aria-label="输入问题"></textarea>
+      <button id="wake-btn" class="wake-btn" type="button" data-state="off" aria-pressed="false" title="开启常听，喊唤醒词" hidden>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path d="M12 4v16M8 8v8M4 11v2M16 8v8M20 11v2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+        <span class="wake-label">语音唤醒</span>
+      </button>
+      <button id="mic-btn" class="mic-btn" type="button" title="按住说话（也可以直接打字）" aria-label="语音输入" hidden>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <button id="send-btn" type="submit">
+        <span>发送</span>
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+          <path d="M4.5 12h13M12.5 6.5 18 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </form>
+    <p class="mic-status" id="mic-status" aria-live="polite"></p>
+  </footer>
+</div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wake-trainer"
+version = "0.1.0"
+description = "唤醒词微调服务：输入唤醒词与录音，输出 sherpa-onnx KWS 模型"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.24",
+  "sherpa-onnx>=1.10",
+  "pypinyin>=0.50",
+  "edge-tts>=6.1",
+  "fastapi>=0.110",
+  "uvicorn[standard]>=0.29",
+  "python-multipart>=0.0.9",
+  # Needed by the package stage for int8 quantisation, which runs even with
+  # --skip-train; without it the model ships as fp32 and the browser bundle
+  # gets several times larger.
+  "onnxruntime>=1.17",
+  "onnx>=1.15",
+]
+
+[project.optional-dependencies]
+# 训练与导出。k2 和 icefall 故意不在这里：k2 的 wheel 随 CUDA 版本变化，
+# icefall 是仓库而不是包，安装方式见 README。
+train = [
+  "torch>=2.1",
+  "lhotse>=1.24",
+  "sentencepiece>=0.1.99",
+]
+
+[project.scripts]
+wake-trainer = "wake_trainer.cli:main"
+
+[tool.setuptools]
+packages = ["wake_trainer"]
+
+[tool.setuptools.package-data]
+wake_trainer = ["data/*.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

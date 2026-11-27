@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# 任务工作区（每个 job 的音频、日志、模型都在这里）
+work/
+job*/
+.smoke_*/

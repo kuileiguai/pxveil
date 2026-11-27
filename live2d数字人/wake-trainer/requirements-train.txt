@@ -1,0 +1,20 @@
+# 训练依赖（Ubuntu 算力机）。核心依赖见 pyproject.toml。
+#
+# 先装核心：
+#   pip install -e .
+#
+# 再按 CUDA 版本装 torch（示例是 cu121）：
+#   pip install torch --index-url https://download.pytorch.org/whl/cu121
+#
+# k2 的 wheel 跟 CUDA 绑定，必须走官方源，不要用默认 PyPI：
+#   pip install k2 --find-links https://k2-fsa.github.io/k2/cu121.html
+#   纯 CPU：pip install k2 --find-links https://k2-fsa.github.io/k2/cpu.html
+#
+# 其余：
+
+lhotse>=1.24
+sentencepiece>=0.1.99
+
+# icefall 是仓库不是包，克隆到 workdir 即可（服务也会自动克隆）：
+#   git clone --depth 1 https://github.com/k2-fsa/icefall
+#   服务通过 --icefall-dir 或自动克隆使用它，不需要 pip install。

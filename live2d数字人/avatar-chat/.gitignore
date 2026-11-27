@@ -1,0 +1,15 @@
+.venv/
+var/audio/*.wav
+var/audio/*.part.wav
+var/audio/*.mp3
+var/audio/*.part.mp3
+var/upload-*.zip
+var/config.tmp
+# Local speech models are fetched by tools/fetch_voice_models.py, not committed.
+var/models/
+var/tmp/
+__pycache__/
+*.pyc
+# Client-side wake assets: 17MB of WASM + packed model, rebuilt from the local
+# ONNX files by renderer/build-wake.mjs + tools/pack_wake_wasm.py.
+assets/wake/

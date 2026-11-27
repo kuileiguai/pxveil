@@ -1,0 +1,960 @@
+/* Light workspace. See ../DESIGN.md — change the contract first, not this file. */
+
+:root {
+  --bg-app: #f2f0ec;
+  --surface: #ffffff;
+  --surface-2: #faf9f7;
+  --surface-3: #f0eee9;
+  --ink-panel: #1b1c1e;
+
+  --ink: #16181d;
+  --ink-2: #4a4f57;
+  --ink-3: #868c95;
+  --ink-4: #b0b5bd;
+  --ink-inv: #f7f7f5;
+
+  --live: #ef4a3c;
+  --live-soft: #fdecea;
+  --ok: #2e9e63;
+  --warn: #d98324;
+  --err: #d64545;
+
+  --line: rgba(20, 24, 32, .08);
+  --line-2: rgba(20, 24, 32, .14);
+
+  --shadow-1: 0 1px 2px rgba(20, 24, 32, .04), 0 2px 8px rgba(20, 24, 32, .04);
+  --shadow-2: 0 4px 12px rgba(20, 24, 32, .06), 0 16px 40px rgba(20, 24, 32, .08);
+
+  --r-fn: 10px;
+  --r-box: 16px;
+  --r-tile: 18px;
+
+  --sans: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", monospace;
+
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg-app);
+  color: var(--ink);
+  font: 400 14px/1.6 var(--sans);
+  font-feature-settings: "cv01", "ss03";
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+:focus-visible { outline: 2px solid var(--live); outline-offset: 2px; }
+
+/* ---------- shell ---------- */
+
+.app {
+  display: grid;
+  grid-template-rows: 56px 1fr auto;
+  height: 100vh;
+  height: 100dvh;
+  padding: 12px 16px 16px;
+  gap: 12px;
+}
+
+/* ---------- topbar ---------- */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 4px 0 6px;
+}
+
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--live);
+  position: relative;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(239, 74, 60, .28);
+}
+
+.brand-mark::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.brand-text { display: grid; line-height: 1.25; min-width: 0; }
+.brand-text strong { font-size: 14px; font-weight: 600; letter-spacing: -.2px; }
+
+.brand-text small {
+  font: 500 10px/1.4 var(--mono);
+  letter-spacing: .7px;
+  color: var(--ink-4);
+}
+
+.tabs {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  margin-inline: auto;
+}
+
+.tab {
+  border: 0;
+  background: transparent;
+  color: var(--ink-3);
+  font: 500 12.5px/1 var(--sans);
+  padding: 7px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .16s ease, color .16s ease, box-shadow .16s ease;
+}
+
+.tab:hover { color: var(--ink-2); }
+
+.tab.active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-1);
+}
+
+.top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-fn);
+  background: var(--surface);
+  color: var(--ink-2);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background .14s ease, border-color .14s ease, color .14s ease;
+}
+
+.icon-btn:hover { background: var(--surface-2); border-color: var(--line-2); color: var(--ink); }
+.icon-btn:active { background: var(--surface-3); }
+.icon-btn.danger { color: var(--err); }
+.icon-btn.danger:hover { background: #fdf0f0; border-color: rgba(214, 69, 69, .35); }
+
+/* ---------- workspace ---------- */
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 320px);
+  gap: 12px;
+  min-height: 0;
+}
+
+/* ---------- avatar / stage panel ---------- */
+
+.stage-panel {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid var(--line);
+  border-radius: var(--r-box);
+  background:
+    radial-gradient(60% 50% at 46% 34%, #ffffff 0%, transparent 78%),
+    linear-gradient(180deg, #fbfaf8, #f4f2ee);
+  box-shadow: var(--shadow-1);
+}
+
+.stage-panel::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 22%;
+  background: linear-gradient(180deg, transparent, rgba(242, 240, 236, .9));
+  pointer-events: none;
+}
+
+#stage-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: .32;
+  transition: opacity .5s ease;
+  pointer-events: none;
+}
+
+#poster.gone { opacity: 0; }
+
+.avatar-top,
+.avatar-bottom {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  z-index: 3;
+}
+
+.avatar-top { top: 12px; flex-wrap: wrap; }
+.avatar-bottom { bottom: 12px; flex-wrap: wrap; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .86);
+  box-shadow: var(--shadow-1);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.badge.ghost {
+  font: 500 10.5px/1.4 var(--mono);
+  letter-spacing: .5px;
+  color: var(--ink-3);
+}
+
+/* ON AIR lamp: lit only while she is actually speaking. */
+.onair {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid rgba(239, 74, 60, .3);
+  border-radius: 999px;
+  background: var(--live-soft);
+  font: 500 10.5px/1.4 var(--mono);
+  letter-spacing: .7px;
+  color: var(--live);
+}
+
+.onair.show { display: inline-flex; }
+
+.onair i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--live);
+  animation: breathe 2s ease-in-out infinite;
+}
+
+@keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+/* The mouth meter is a hint, not a progress bar: a full-width red line reads
+   as an error. Keep it short, low, and to the left of the action pills. */
+.meter {
+  position: relative;
+  flex: 0 1 120px;
+  min-width: 56px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(20, 24, 32, .1);
+  overflow: hidden;
+}
+
+.meter i {
+  position: absolute;
+  inset: 0;
+  width: 0%;
+  border-radius: inherit;
+  background: var(--live);
+  transition: width .08s linear;
+}
+
+.avatar-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.avatar-actions button {
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, .86);
+  color: var(--ink-2);
+  font: 500 12px/1 var(--sans);
+  padding: 7px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: var(--shadow-1);
+  transition: background .14s ease, border-color .14s ease, color .14s ease;
+}
+
+.avatar-actions button:hover {
+  background: #fff;
+  border-color: var(--line-2);
+  color: var(--ink);
+}
+
+.avatar-actions button:active { background: var(--surface-3); }
+
+/* ---------- floating bubble stream ---------- */
+
+/* The bubbles sit to the right of her face, not on it: she is drawn centred in
+   the panel, so the stream is pushed to the far edge and kept narrow. */
+.bubble-stream {
+  position: absolute;
+  z-index: 4;
+  top: 62px;
+  right: 14px;
+  bottom: 62px;
+  width: min(360px, 46%);
+  display: flex;
+  pointer-events: none;
+}
+
+.log {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  padding: 4px 2px;
+  pointer-events: auto;
+  scroll-behavior: smooth;
+  mask-image: linear-gradient(180deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+}
+
+.log::-webkit-scrollbar { width: 5px; }
+.log::-webkit-scrollbar-thumb { background: rgba(20, 24, 32, .14); border-radius: 3px; }
+.log::-webkit-scrollbar-thumb:hover { background: rgba(20, 24, 32, .24); }
+
+/* An empty console should say what to do, not sit blank. */
+.log-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 14px;
+  pointer-events: none;
+  text-align: center;
+}
+
+.log-empty[hidden] { display: none; }
+
+/* A quiet card behind the prompt: on narrow screens the character fills the
+   panel and bare text over her face is unreadable. */
+.log-empty strong,
+.log-empty span {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .86);
+  backdrop-filter: blur(2px);
+}
+
+.log-empty strong { font-size: 13px; font-weight: 600; color: var(--ink-3); }
+.log-empty span { font-size: 12px; color: var(--ink-4); }
+
+.msg {
+  max-width: 88%;
+  padding: 9px 13px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  letter-spacing: -.1px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  animation: rise .16s ease both;
+  box-shadow: var(--shadow-1);
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+.msg.user {
+  align-self: flex-end;
+  background: var(--live-soft);
+  border: 1px solid rgba(239, 74, 60, .22);
+  color: #8f2b22;
+  border-radius: var(--r-box) var(--r-box) 4px var(--r-box);
+}
+
+.msg.bot {
+  align-self: flex-start;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+  border-radius: 4px var(--r-box) var(--r-box) var(--r-box);
+}
+
+/* B2: a proactive line is her own, not an answer. Dashed edge + quieter ink so
+   an operator can tell "she brought this up" from "you asked". */
+.msg.life {
+  align-self: flex-start;
+  max-width: 80%;
+  background: rgba(255, 255, 255, .72);
+  border: 1px dashed rgba(20, 24, 32, .16);
+  color: var(--ink-3);
+  font-size: 12.5px;
+  border-radius: 4px var(--r-box) var(--r-box) var(--r-box);
+  box-shadow: none;
+}
+
+.msg.sys {
+  align-self: center;
+  max-width: 92%;
+  background: transparent;
+  color: var(--ink-4);
+  font: 500 11px/1.5 var(--mono);
+  letter-spacing: .2px;
+  padding: 2px 0;
+  text-align: center;
+  box-shadow: none;
+}
+
+.msg .tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: rgba(20, 24, 32, .06);
+  color: var(--ink-4);
+  font: 500 10.5px/1.5 var(--mono);
+  vertical-align: 1px;
+}
+
+/* ---------- subtitle: a broadcast line, not an input ---------- */
+
+/* Captions stay on screen: dim while idle so a terminal/听障 user can read the
+   last line, then brighten while she is actually speaking. Empty before the
+   first line, so the pill does not sit there as a stray box. */
+.subtitle {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 64px;
+  transform: translateX(-50%);
+  width: min(520px, 78%);
+  min-height: 0;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .82);
+  border: 1px solid rgba(20, 24, 32, .06);
+  box-shadow: none;
+  color: var(--ink-2);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: -.2px;
+  text-align: center;
+  pointer-events: none;
+  /* Dim with opacity, not colour: the operator may set an explicit subtitle
+     colour in the stage form, and that must still dim when idle. Keep it high
+     enough to stay readable — a caption nobody can read is not a caption. */
+  opacity: .82;
+  transition: opacity .24s ease, background .24s ease, border-color .24s ease,
+    box-shadow .24s ease;
+}
+
+.subtitle:empty { opacity: 0; }
+
+.subtitle.live {
+  background: rgba(255, 255, 255, .97);
+  border-color: rgba(239, 74, 60, .28);
+  box-shadow: var(--shadow-2);
+  opacity: 1;
+}
+
+/* ---------- toast / hint ---------- */
+
+.toast {
+  position: absolute;
+  z-index: 6;
+  right: 14px;
+  bottom: 52px;
+  transform: translateY(4px);
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--ink-panel);
+  color: var(--ink-inv);
+  font: 500 11px/1.4 var(--mono);
+  letter-spacing: .4px;
+  box-shadow: var(--shadow-2);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .16s ease, transform .16s ease;
+}
+
+.toast.show { opacity: 1; transform: none; }
+
+.hint {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-box);
+  background: rgba(255, 255, 255, .97);
+  box-shadow: var(--shadow-2);
+  color: var(--ink-2);
+  font-size: 13px;
+  text-align: center;
+  max-width: 80%;
+  display: none;
+}
+
+.hint.show { display: block; }
+
+/* ---------- rail ---------- */
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.rail::-webkit-scrollbar { width: 5px; }
+.rail::-webkit-scrollbar-thumb { background: rgba(20, 24, 32, .12); border-radius: 3px; }
+
+.rail-card {
+  border: 1px solid var(--line);
+  border-radius: var(--r-box);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  padding: 14px 16px;
+}
+
+.rail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+
+.rail-head h1 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -.3px;
+}
+
+.conn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 5px 0 0;
+  font: 500 10.5px/1.4 var(--mono);
+  letter-spacing: .5px;
+  color: var(--ink-4);
+}
+
+.conn::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink-4);
+}
+
+.conn[data-state="ok"] { color: var(--ink-3); }
+.conn[data-state="ok"]::before { background: var(--ok); }
+.conn[data-state="warn"] { color: var(--warn); }
+.conn[data-state="warn"]::before { background: var(--warn); }
+.conn[data-state="err"] { color: var(--err); }
+.conn[data-state="err"]::before { background: var(--err); }
+
+.rail-note { margin: 10px 0 0; font-size: 12px; line-height: 1.7; color: var(--ink-3); }
+
+/* ---------- panels ---------- */
+
+.panel {
+  border: 1px solid var(--line);
+  border-radius: var(--r-box);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  padding: 12px 14px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.panel summary {
+  cursor: pointer;
+  user-select: none;
+  font: 500 10.5px/1.4 var(--mono);
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  list-style: none;
+}
+
+.panel summary::-webkit-details-marker { display: none; }
+.panel summary::before { content: "▸ "; color: var(--ink-4); }
+.panel[open] summary::before { content: "▾ "; }
+.panel summary:hover { color: var(--ink); }
+
+.panel-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+.panel-row button {
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font: 500 12px/1 var(--sans);
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .14s ease, border-color .14s ease;
+}
+
+.panel-row button:hover { background: var(--surface-3); border-color: var(--line-2); }
+
+.panel-note { margin: 10px 0 0; font-size: 11.5px; line-height: 1.7; color: var(--ink-4); }
+
+.panel-note code {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--surface-3);
+  color: var(--ink-2);
+  font: 400 11px/1.5 var(--mono);
+}
+
+/* 语音状态面板：把「喊了没反应」的每一种原因显示成不同的行。 */
+.voice-debug { margin-top: 10px; display: grid; gap: 8px; }
+
+.voice-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.voice-state {
+  font: 600 11px/1 var(--mono);
+  padding: 5px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  color: var(--ink-3);
+  background: var(--surface-2);
+}
+
+.voice-state[data-state="standby"] { color: var(--ink-2); }
+.voice-state[data-state="listening"],
+.voice-state[data-state="capturing"] {
+  color: var(--live);
+  border-color: rgba(239, 74, 60, .4);
+  background: var(--live-soft);
+}
+.voice-state[data-state="transcribing"] { color: #2f6fbf; border-color: rgba(47, 111, 191, .35); background: #eef4fc; }
+.voice-state[data-state="off"] { opacity: .6; }
+
+.voice-meta { font: 11px/1.4 var(--mono); color: var(--ink-4); }
+
+.voice-meter {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(20, 24, 32, .08);
+  overflow: hidden;
+}
+
+.voice-meter i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--live);
+  transition: width .08s linear;
+}
+
+.voice-counts { font: 11px/1.5 var(--mono); color: var(--ink-4); }
+
+.voice-log {
+  margin: 0;
+  padding: 8px 10px;
+  max-height: 168px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--r-fn);
+  background: var(--surface-2);
+  font: 11px/1.65 var(--mono);
+  color: var(--ink-3);
+}
+
+.voice-log:empty::after { content: '还没有事件'; color: var(--ink-4); }
+.voice-log li { white-space: pre-wrap; word-break: break-word; }
+.voice-log li.vd-hit { color: var(--live); }
+.voice-log li.vd-bad { color: var(--err); }
+
+/* ---------- dock ---------- */
+
+.dock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 860px;
+  margin-inline: auto;
+}
+
+.suggestions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.suggestions:empty { display: none; }
+
+.suggestions button {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-3);
+  font: 400 12.5px/1 var(--sans);
+  padding: 7px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: var(--shadow-1);
+  transition: background .14s ease, color .14s ease, border-color .14s ease;
+}
+
+.suggestions button:hover { background: var(--surface-2); color: var(--ink); border-color: var(--line-2); }
+
+.composer {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  padding: 8px 8px 8px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+  transition: border-color .14s ease, box-shadow .14s ease;
+}
+
+.composer:focus-within {
+  border-color: rgba(239, 74, 60, .4);
+  box-shadow: var(--shadow-2), 0 0 0 3px rgba(239, 74, 60, .08);
+}
+
+.composer textarea {
+  flex: 1;
+  resize: none;
+  min-height: 38px;
+  max-height: 132px;
+  padding: 9px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 400 14px/1.5 var(--sans);
+  font-feature-settings: "cv01", "ss03";
+  outline: none;
+}
+
+.composer textarea::placeholder { color: var(--ink-4); }
+
+.composer button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px;
+  height: 38px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--live);
+  color: #fff;
+  font: 600 13.5px/1 var(--sans);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background .14s ease;
+}
+
+.composer button:hover:not(:disabled) { background: #f45a4c; }
+.composer button:active:not(:disabled) { background: #dd4133; }
+.composer button:disabled { background: var(--surface-3); color: var(--ink-4); cursor: default; }
+
+/* ---------- microphone ---------- */
+
+/* The mic is a secondary control: it must not compete with 发送. Idle is a
+   quiet outline; recording turns red and breathes, matching ON AIR's meaning
+   of "something is happening right now". */
+.composer .mic-btn {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--line-2);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  transition: background .14s ease, border-color .14s ease, color .14s ease;
+}
+
+.composer .mic-btn:hover:not(:disabled) { background: var(--surface-3); border-color: var(--line-2); color: var(--ink); }
+.composer .mic-btn[hidden] { display: none; }
+
+.composer .mic-btn[data-state="recording"] {
+  background: var(--live-soft);
+  border-color: rgba(239, 74, 60, .5);
+  color: var(--live);
+  animation: mic-breathe 1.6s ease-in-out infinite;
+}
+
+.composer .mic-btn[data-state="transcribing"] {
+  color: var(--live);
+  border-color: rgba(239, 74, 60, .3);
+  opacity: .7;
+  cursor: progress;
+}
+
+@keyframes mic-breathe {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 74, 60, 0); }
+  50% { box-shadow: 0 0 0 4px rgba(239, 74, 60, .12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .composer .mic-btn[data-state="recording"] { animation: none; }
+}
+
+/* 常听开关：麦克风指示是隐私底线（ROADMAP D3），开着必须一眼看得见。 */
+.composer .wake-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  height: 38px;
+  padding: 0 13px;
+  font: 500 12px/1 var(--sans);
+  white-space: nowrap;
+  border: 1px solid var(--line-2);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  border-radius: 999px;
+}
+
+.composer .wake-btn[hidden] { display: none; }
+.composer .wake-btn:hover:not(:disabled) { background: var(--surface-3); color: var(--ink); }
+
+.composer .wake-btn[data-state="on"] {
+  background: var(--live-soft);
+  border-color: rgba(239, 74, 60, .5);
+  color: var(--live);
+}
+
+.composer .wake-btn[data-state="on"] svg { animation: mic-breathe 2s ease-in-out infinite; }
+
+/* 说话时的音量条，画在麦克风按钮底边。 */
+.composer .mic-btn[data-state="capturing"],
+.composer .mic-btn[data-state="listening"] {
+  border-color: rgba(239, 74, 60, .4);
+  color: var(--live);
+}
+
+.composer .mic-btn { position: relative; overflow: hidden; }
+
+.composer .mic-btn[data-state="capturing"]::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 4px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--live);
+  transform: scaleX(var(--mic-level, 0));
+  transform-origin: left center;
+  transition: transform .08s linear;
+}
+
+.mic-status {
+  min-height: 16px;
+  margin: 0 4px;
+  font-size: 12px;
+  color: var(--ink-3);
+  text-align: center;
+  transition: color .15s ease;
+}
+
+/* 常听待机时也要看得出「麦克风确实收到声音了」，否则「喊了没反应」
+   分不清是没收到声音还是唤醒词没匹配。 */
+.mic-status[data-live="on"] { color: var(--live); }
+.mic-status[data-live="on"]::after { content: ' ●'; font-size: 9px; vertical-align: middle; }
+
+.composer .wake-btn[data-state="on"]::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 3px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--live);
+  transform: scaleX(var(--mic-level, 0));
+  transform-origin: left center;
+  transition: transform .08s linear;
+}
+
+.composer .wake-btn { position: relative; overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  .composer .wake-btn[data-state="on"] svg { animation: none; }
+  .composer .mic-btn[data-state="capturing"]::after { transition: none; }
+}
+
+/* ---------- tab filtering ---------- */
+
+/* The title card (connection state) stays put; the tabs only swap the two
+   detail panels. Hiding the title card on the voice tab would take the
+   "已连接 / 重连中" indicator away exactly when someone is debugging audio. */
+.app[data-tab="chat"] [data-panel="voice"],
+.app[data-tab="chat"] [data-panel="motion"],
+.app[data-tab="voice"] [data-panel="motion"],
+.app[data-tab="motion"] [data-panel="voice"] {
+  display: none;
+}
+
+.app[data-tab="chat"] .rail-card .rail-note { display: block; }
+.app[data-tab="voice"] .rail-card .rail-note,
+.app[data-tab="motion"] .rail-card .rail-note { display: none; }
+
+/* ---------- reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- narrow ---------- */
+
+@media (max-width: 940px) {
+  body { overflow: auto; }
+  .app { height: auto; min-height: 100dvh; grid-template-rows: auto auto auto; }
+  .topbar { flex-wrap: wrap; }
+  .tabs { margin-inline: 0; order: 3; width: 100%; justify-content: center; }
+  .workspace { grid-template-columns: 1fr; }
+  .stage-panel { height: 48vh; min-height: 300px; }
+  .bubble-stream { width: min(340px, 70%); }
+  .rail { overflow: visible; }
+  .subtitle { font-size: 14.5px; bottom: 52px; }
+  /* Her face fills the panel here, so any centred prompt lands on it. The
+     suggestion chips right below already say what to do — drop the prompt. */
+  .log-empty { display: none; }
+}
+
+@media (max-width: 560px) {
+  .app { padding: 8px 10px 12px; }
+  .bubble-stream { top: 52px; bottom: 52px; width: 88%; }
+  .msg { font-size: 13px; max-width: 92%; }
+  .stage-panel { height: 62vh; }
+  .composer .wake-label { display: none; }
+  .composer .wake-btn { padding: 0 10px; }
+  .composer #send-btn span { display: none; }
+  .composer #send-btn { padding: 0 12px; }
+}
+
+/* 桌宠透明窗形态：去掉舞台底，让角色直接落在桌面上。 */
+body.transparent-stage { background: transparent; }
+body.transparent-stage .stage-panel { background: transparent; box-shadow: none; border-color: transparent; }
+body.transparent-stage .stage-panel::after { display: none; }
