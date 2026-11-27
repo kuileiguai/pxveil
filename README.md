@@ -1,4 +1,4 @@
-# PixelVeil
+# pxveil
 
 一个能被人喊名字唤醒、能听会说、有表情和动作的 Live2D 数字人。
 
