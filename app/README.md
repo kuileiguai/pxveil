@@ -7,7 +7,7 @@
 代码块和日志。改样式前先读它。
 
 ```
-avatar-chat/
+app/
   server/
     app.py      装配：建 app、挂路由、挂静态目录（约 50 行）
     runtime.py  进程级共享状态：store / hub / 生命感引擎 / 合成
@@ -72,7 +72,7 @@ avatar-chat/
 推荐用 Python 直接启动，不用进 PowerShell、也不用先激活虚拟环境：
 
 ```powershell
-cd F:\easy_live2d\live2d数字人\avatar-chat
+cd F:\easy_live2d\app
 python run.py
 ```
 

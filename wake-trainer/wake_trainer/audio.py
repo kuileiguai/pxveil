@@ -1,7 +1,7 @@
 """Audio helpers: the shared metal, plus a few gates this service needs.
 
 The heavy lifting (near-miss generation, Opus round-trip, ffprobe parsing) is
-vendored verbatim from avatar-chat's dataset pipeline in `_corpus.py`. What is
+vendored verbatim from the app's dataset pipeline in `_corpus.py`. What is
 new here is the part that pipeline did not need because its input was TTS:
 normalising arbitrary uploads, and measuring whether a clip is usable at all.
 """
@@ -102,7 +102,7 @@ def sha1_of(path: Path) -> str:
 # ---------------------------------------------------------------- pinyin tokens
 
 def word_tokens(word: str, vocabulary: set[str]) -> list[str]:
-    """Chinese phrase → model tokens, identical to avatar-chat's `wake.word_tokens`.
+    """Chinese phrase → model tokens, identical to `app`'s `wake.word_tokens`.
 
     Every token must exist in tokens.txt or the whole word is dropped: a
     keyword file with an unknown token makes sherpa-onnx fail at load time.

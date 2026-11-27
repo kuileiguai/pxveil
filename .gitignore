@@ -15,15 +15,15 @@ dist/
 # var/ 下全是运行时产物：config.json 里存着 API Key，audio/ 是合成缓存，
 # models/ 由 tools/fetch_voice_models.py 下载，tmp/ 是测试截图与临时音频。
 # 删掉整个 var/ 后首次启动会自动重建一份空白配置。
-live2d数字人/avatar-chat/var/
+app/var/
 
 # ---------------------------------------------------------- 构建产物（不入库）
 # 由 tools/build_wake.py 从本地 ONNX 模型打包出来，约 17MB。
-live2d数字人/avatar-chat/assets/wake/
+app/assets/wake/
 
 # --------------------------------------------------- 第三方参考仓库（自带 .git）
 # LivLiv Player 是独立开源项目，按 README 里的地址自行 clone。
-live2d数字人/player/
+vendor/player/
 
 # ------------------------------------------------------ 大体积素材（不入库）
 # 参考模型包、美术源文件、PSD 拆图中间产物：本地留着，别进仓库。

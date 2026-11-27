@@ -161,7 +161,7 @@ def build(job: Job) -> dict:
 
 
 def install(job: Job, avatar_chat: Path, *, force: bool = False) -> dict:
-    """Copy into `avatar-chat/var/models/<name>/`, keeping the old copy as .bak."""
+    """Copy into `app/var/models/<name>/`, keeping the old copy as .bak."""
     source = job.path("package") / MODEL_DIR_NAME
     if not source.is_dir():
         raise FileNotFoundError("先跑 package 阶段")

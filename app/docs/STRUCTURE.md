@@ -9,25 +9,24 @@
 
 ```
 F:\easy_live2d\
-├── live2d数字人\
-│   ├── avatar-chat\     本项目主体：数字人舞台 + 管理台 + 训练数据生成
-│   ├── wake-trainer\    唤醒词微调服务（独立 Python 包，产物喂给 avatar-chat）
-│   └── player\          第三方开源播放器（@livliv-dev/player），只读，不在这里改
+├── app\                 本项目主体：数字人舞台 + 管理台 + 训练数据生成
+├── wake-trainer\        唤醒词微调服务（独立 Python 包，产物喂给 app）
 ├── tools\psd\           PSD 分层/补图脚本（离线一次性工具，不参与运行时）
+├── vendor\player\       第三方开源播放器（@livliv-dev/player），只读，不在这里改
 └── psd_work, psd_inspect, l2d-models-main, *.psd   美术中间产物
 ```
 
 | 目录 | 是不是本项目代码 | 说明 |
 |---|---|---|
-| `avatar-chat/` | 是 | 唯一在运行的 Web 服务 |
+| `app/` | 是 | 唯一在运行的 Web 服务 |
 | `wake-trainer/` | 是 | 独立包，`python -m wake_trainer` 跑，产出模型 |
-| `player/` | **不是** | 有自己 git 历史和版本号，`dist/` 被拷进 `avatar-chat/assets/player/` |
+| `vendor/player/` | **不是** | 有自己 git 历史和版本号，`dist/` 被拷进 `app/assets/player/` |
 | `tools/psd/` | 是（离线） | 处理 PSD 出分层图，手动运行 |
 
-## avatar-chat 的骨架
+## app 的骨架
 
 ```
-avatar-chat/
+app/
 ├── run.py              启动器（推荐）：自动切 venv、转发 Ctrl+C、管进程树
 ├── run.ps1             老入口，等价，保留兼容
 ├── server/             后端
@@ -234,7 +233,7 @@ var/
 ## 测试怎么跑
 
 ```powershell
-cd F:\easy_live2d\live2d数字人\avatar-chat
+cd F:\easy_live2d\app
 
 # 不需要服务
 .\.venv\Scripts\python.exe tests\dataset_pipeline.py    # 训练语料管线

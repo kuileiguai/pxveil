@@ -1,4 +1,4 @@
-# Vendored from avatar-chat/server/dataset.py — do not edit by hand.
+# Vendored from app/server/dataset.py — do not edit by hand.
 #
 # The audio normalisation, quality gate and near-miss generation below encode
 # lessons that took several rounds to learn (TTS too clean, homophone

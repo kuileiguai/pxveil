@@ -1,7 +1,7 @@
 # wake-trainer
 
 把「唤醒词 + 录音」微调成一份 sherpa-onnx KWS 模型，直接替换进
-`avatar-chat`（服务端 Python 和浏览器 WASM 共用同一份权重）。
+`app`（服务端 Python 和浏览器 WASM 共用同一份权重）。
 
 在 icefall 官方 KWS 结果里，同一个 3.3M 基座模型在真实产品场景下召回
 56.8%，**用目标唤醒词微调后 95.9%**，误唤醒 0.3 → 0.04 次/小时；只用目标词
@@ -38,7 +38,7 @@ python -m wake_trainer doctor          # 检查 ffmpeg / 模型依赖
 
 # 只做数据 + 评测（不需要 GPU，几分钟）：看现有基座模型在你的录音上能唤醒多少
 python -m wake_trainer run --text 你好小哈 --zip wake.zip \
-    --skip-train --base-model ../avatar-chat/var/models/sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01
+    --skip-train --base-model ../app/var/models/sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01
 
 # 完整训练（需要下面"训练依赖"）
 python -m wake_trainer run --text 你好小哈 --zip wake.zip --epochs 10
@@ -116,8 +116,8 @@ work/<job>/package/sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01/
 装进产品：
 
 ```bash
-python -m wake_trainer run ... --install ../avatar-chat --install-force
-cd ../avatar-chat && python tools/build_wake.py --force   # 重新打包浏览器资源
+python -m wake_trainer run ... --install ../app --install-force
+cd ../app && python tools/build_wake.py --force   # 重新打包浏览器资源
 ```
 
 `--install` 会先把旧的模型目录改名成 `.bak-<时间戳>` 再写入，不会静默覆盖。
@@ -179,8 +179,8 @@ python -m wake_trainer serve --port 8090
 ## 设计边界
 
 - 一个任务一个唤醒词。多词联合微调没有做。
-- 不自动上线：`--install` 只负责拷贝，灰度在 `avatar-chat` 管理台做。
-- `_corpus.py` 是从 `avatar-chat/server/dataset.py` 原样移植的（文件头有源哈希），
+- 不自动上线：`--install` 只负责拷贝，灰度在 `app` 管理台做。
+- `_corpus.py` 是从 `app/server/dataset.py` 原样移植的（文件头有源哈希），
   改音频逻辑时两边都要改，`tests/test_corpus.py` 会提示漂移。
 - TTS 只补音色多样性，不当真实用户数据用；报告里所有分数都来自真实录音的
   holdout。

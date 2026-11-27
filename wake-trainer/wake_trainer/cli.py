@@ -49,7 +49,7 @@ def _add_run(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--threshold-grid", default="0.2,0.3,0.4")
 
     parser.add_argument("--install", dest="install_to", default=None,
-                        help="avatar-chat 仓库路径；完成后安装模型")
+        help="app 仓库路径；完成后安装模型")
     parser.add_argument("--install-force", action="store_true")
     parser.add_argument("--no-int8", action="store_true")
 
